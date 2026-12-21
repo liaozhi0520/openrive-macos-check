@@ -1,22 +1,32 @@
 name: OpenRive macOS smoke test
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: macOS version for both architectures
+        required: true
+        type: choice
+        default: '15'
+        options:
+          - '15'
+          - '26'
+run-name: macOS ${{ inputs.version }} · OpenRive on Intel and Apple Silicon
 permissions:
   contents: read
 jobs:
   test:
-    name: macOS 15 / ${{ matrix.cpu }}
+    name: macOS ${{ inputs.version }} / ${{ matrix.cpu }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: ${{ inputs.version == '26' && 'macos-26' || 'macos-15' }}
             cpu: arm64
             machine: arm64
             archive: b9bc8e9cf2c140ee36fcaec8c53073bc2c3287a4b9ca53227c2a8ff1bdb88945
-          - runner: macos-15-intel
+          - runner: ${{ inputs.version == '26' && 'macos-26-intel' || 'macos-15-intel' }}
             cpu: x64
             machine: x86_64
             archive: 42d6b29bd43d22afa2413ef7e0a5f677e2a9f9e3b5e733b4d520668f819747b6
